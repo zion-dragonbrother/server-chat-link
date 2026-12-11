@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>서버 직접 대화 창구</title>
+<style>
+body{font-family:sans-serif;text-align:center;padding:40px 16px;font-size:18px}
+a.btn{display:inline-block;margin-top:16px;padding:14px 24px;background:#2563eb;color:#fff;border-radius:10px;text-decoration:none}
+</style>
+</head>
+<body>
+<p id="msg">서버 직접 대화 창구로 이동하는 중입니다…</p>
+<p><a id="go" class="btn" href="#" style="display:none">창구 열기</a></p>
+<noscript><p>이 페이지는 자동 이동을 위해 자바스크립트가 필요합니다.</p></noscript>
+<script>
+(function () {
+  var msg = document.getElementById('msg');
+  var go = document.getElementById('go');
+  var tries = 0;
+  function ok(u) { return /^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/?$/.test(u); }
+  function load() {
+    tries++;
+    fetch('url.txt?t=' + Date.now() + '-' + Math.random().toString(36).slice(2), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); })
+      .then(function (t) {
+        var u = (t || '').trim().split(/\s+/)[0];
+        if (!ok(u)) throw new Error('bad url');
+        if (u.slice(-1) !== '/') u += '/';
+        go.href = u;
+        go.style.display = 'inline-block';
+        var m = document.createElement('meta');
+        m.httpEquiv = 'refresh';
+        m.content = '0;url=' + u;
+        document.head.appendChild(m);
+        location.replace(u);
+      })
+      .catch(function () {
+        if (tries < 5) { setTimeout(load, 3000); return; }
+        msg.textContent = '지금 주소를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.';
+      });
+  }
+  load();
+})();
+</script>
+</body>
+</html>
